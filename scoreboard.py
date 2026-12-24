@@ -69,11 +69,49 @@ class Scoreboard:
         self.level_rect.right = self.score_rect.right
         self.level_rect.top = self.score_rect.bottom + 10
         
+    @staticmethod
+    def _to_grayscale(surface):
+        """Возвращает копию поверхности в оттенках серого с сохранением прозрачности."""
+        size = surface.get_size()
+        gray_surface = pygame.Surface(size, pygame.SRCALPHA)
+
+        # Переводим RGB-каналы в градации серого через стандартные веса яркости.
+        rgb = pygame.surfarray.array3d(surface).astype("float32")
+        luminance = (
+            0.299 * rgb[:, :, 0]
+            + 0.587 * rgb[:, :, 1]
+            + 0.114 * rgb[:, :, 2]
+        ).clip(0, 255).astype("uint8")
+
+        # Проще и надёжнее записать каналы напрямую в буфер gray_surface:
+        pixels = pygame.surfarray.pixels3d(gray_surface)
+        pixels[:, :, 0] = luminance
+        pixels[:, :, 1] = luminance
+        pixels[:, :, 2] = luminance
+        del pixels
+
+        if surface.get_masks()[3] or surface.get_flags() & pygame.SRCALPHA:
+            alpha = pygame.surfarray.array_alpha(surface)
+            pygame.surfarray.pixels_alpha(gray_surface)[:] = alpha
+        elif surface.get_colorkey() is not None:
+            gray_surface.set_colorkey(surface.get_colorkey())
+
+        return gray_surface
+    
     def prep_ships(self):
         """Сообщает количество оставшихся кораблей."""
         self.ships = Group()
         for ship_number in range(self.stats.ships_left):
             ship = Ship(self.ai_game)
-            ship.rect.x = 10 + ship_number * ship.rect.width
+            
+            new_width = max(1, ship.rect.width // 2)
+            new_height = max(1, ship.rect.height // 2)
+            scaled_image = pygame.transform.smoothscale(
+                ship.image, (new_width, new_height)
+            )
+            ship.image = self._to_grayscale(scaled_image)
+
+            ship.rect = ship.image.get_rect()
+            ship.rect.x = 10 + ship_number * (ship.rect.width + 6)
             ship.rect.y = 10
             self.ships.add(ship)

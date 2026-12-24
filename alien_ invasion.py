@@ -137,9 +137,9 @@ class AlienInvasion:
             self._create_fleet() 
             self.settings.increase_speed()    
             
-        # Увеличение уровня.
-        self.stats.level += 1
-        self.sb.prep_level()
+            # Увеличение уровня.
+            self.stats.level += 1
+            self.sb.prep_level()
         
     def _update_aliens(self, dt):
         """Обновляет позиции всех пришельцев во флоте."""
