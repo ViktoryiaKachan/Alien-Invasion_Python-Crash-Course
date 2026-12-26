@@ -20,8 +20,9 @@ class AlienInvasion:
         self.clock = pygame.time.Clock()
         self.settings = Settings()
         
-        self.screen = pygame.display.set_mode(
-            (self.settings.screen_width, self.settings.screen_height))
+        self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+        self.settings.screen_width = self.screen.get_rect().width
+        self.settings.screen_height = self.screen.get_rect().height
         pygame.display.set_caption("Alien Invasion")
         
         # Создание экземпляра для хранения игровой статистики.
@@ -191,8 +192,8 @@ class AlienInvasion:
         alien_width, alien_height = alien.rect.size
             
         current_x, current_y = alien_width, alien_height
-        while current_y < (self.settings.screen_height - 3 * alien_height):
-            while current_x < (self.settings.screen_width - 2 * alien_width):
+        while current_y < (self.settings.screen_height - 5 * alien_height):
+            while current_x < (self.settings.screen_width - 3 * alien_width):
                 self._create_alien(current_x, current_y)
                 current_x += 2 * alien_width
             # Конец ряда: сбрасываем значение x и инкрементируем значение y.

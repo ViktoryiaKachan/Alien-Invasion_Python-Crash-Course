@@ -25,7 +25,7 @@ class Settings:
         self.fleet_direction = 1
         
         # Темп ускорения игры
-        self.speedup_scale = 1.4
+        self.speedup_scale = 2
         self.initialize_dynamic_settings()
         
     def initialize_dynamic_settings(self):
